@@ -129,8 +129,7 @@ const addQrCode = async(value, from) => {
 async function setNewQrCodes(value, client, from){
     const qrCodesColection = client.db("mmfcoins").collection("qrcodes");
     let date = new Date(Date.now()).toString();
-    let random = Math.random().toString();
-    let hash = crypto.createHash('sha1').update(date + random).digest('hex');
+    const hash = crypto.randomBytes(20).toString('hex');
     let fromUser = `${from.first_name} ${from.last_name} `
 
     let user = await qrCodesColection.insertOne({
