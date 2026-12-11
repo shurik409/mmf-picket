@@ -4,7 +4,14 @@ const TelegramBot = require('node-telegram-bot-api');
 const qr = require('qr-image');
 const fetch = require('node-fetch');
 
-const token = '570410919:AAFT8ng9SB1Nz-nZp_c2b_U3WMM_V3YFEe0';
+const token = process.env.TELEGRAM_BOT_TOKEN;
+if (!token) throw new Error('TELEGRAM_BOT_TOKEN is required');
+
+const adminIds = new Set((process.env.TELEGRAM_ADMIN_USER_IDS || '')
+    .split(',').map(id => id.trim()).filter(id => /^[1-9]\d*$/.test(id)));
+if (adminIds.size === 0) throw new Error('TELEGRAM_ADMIN_USER_IDS must contain an administrator ID');
+
+const isAdmin = from => from && adminIds.has(String(from.id));
 
 const bot = new TelegramBot(token, {polling: true});
 
@@ -13,6 +20,7 @@ require('https').createServer().listen(process.env.PORT || 5001).on('request', f
 });
 
 bot.onText(/\/add (.+)/, async (msg, match) => {
+    if (!isAdmin(msg.from) || msg.chat.type !== 'private') return;
         const chatId = msg.chat.id;
         const resp = match[1];
     
@@ -24,6 +32,7 @@ bot.onText(/\/add (.+)/, async (msg, match) => {
 });
 
 bot.onText(/\/minus (.+)/, async (msg, match) => {
+    if (!isAdmin(msg.from) || msg.chat.type !== 'private') return;
     const chatId = msg.chat.id;
     const resp = match[1];
 
@@ -42,6 +51,7 @@ bot.onText(/\/echo (.+)/, async (msg, match) => {
 });
 
 bot.onText(/\/start/, (msg, match) => {
+    if (!isAdmin(msg.from) || msg.chat.type !== 'private') return;
     const chatId = msg.chat.id;
     
     bot.sendMessage(chatId, 'Create balance', {
@@ -66,6 +76,9 @@ bot.onText(/\/start/, (msg, match) => {
 });
 
 bot.on('callback_query', async (msg) => {
+    if (!isAdmin(msg.from) || !msg.message || msg.message.chat.type !== 'private') {
+        return bot.answerCallbackQuery(msg.id, {text: 'Недостаточно прав'});
+    }
     const chatId = msg.message.chat.id;
     const data = msg.data;
     const [type, count] = data.split(' ')
