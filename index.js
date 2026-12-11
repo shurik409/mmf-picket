@@ -4,7 +4,8 @@ const TelegramBot = require('node-telegram-bot-api');
 const qr = require('qr-image');
 const fetch = require('node-fetch');
 
-const token = '570410919:AAFT8ng9SB1Nz-nZp_c2b_U3WMM_V3YFEe0';
+const token = process.env.TELEGRAM_BOT_TOKEN;
+if (!token) throw new Error('TELEGRAM_BOT_TOKEN is required');
 
 const bot = new TelegramBot(token, {polling: true});
 

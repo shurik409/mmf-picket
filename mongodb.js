@@ -1,5 +1,6 @@
 const MongoClient = require('mongodb').MongoClient;
-const uri = "mongodb+srv://shuri409:Sashathisisi1@mmfcoins-i1asg.azure.mongodb.net/test?retryWrites=true";
+const uri = process.env.MONGODB_URI;
+if (!uri) throw new Error('MONGODB_URI is required');
 const crypto = require('crypto');
 // const client = new MongoClient(uri, { useNewUrlParser: true });
 // client.connect(err => {
